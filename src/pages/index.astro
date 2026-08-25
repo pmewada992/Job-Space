@@ -1,0 +1,140 @@
+---
+import JobCard from "../components/JobCard.astro";
+import Layout from "../layouts/Layout.astro";
+import { getPublishedJobs } from "../lib/jobs";
+import { slugify } from "../lib/slugify";
+import { FEATURED_COMPANIES, SITE } from "../site.config";
+
+const jobs = await getPublishedJobs();
+
+const allJobs = jobs.slice(0, 6);
+const softwareEngineerJobs = jobs.filter((j) => j.data.role_category === "software-engineer").slice(0, 6);
+const analystJobs = jobs.filter((j) => j.data.role_category === "analyst").slice(0, 6);
+const aiMlJobs = jobs.filter((j) => j.data.role_category === "ai-ml").slice(0, 6);
+const nonItJobs = jobs.filter((j) => j.data.role_category === "other").slice(0, 6);
+
+// Only pin companies that actually have a live post, so this never links to an empty hub page.
+const presentCompanyNames = new Set(jobs.map((j) => j.data.company_name));
+const featuredCompanies = FEATURED_COMPANIES.filter((name) => presentCompanyNames.has(name));
+---
+
+<Layout title={SITE.name} description={SITE.description}>
+  {/* No hero — this heading is visually hidden but keeps one real <h1> per page for SEO. */}
+  <h1 class="visually-hidden">{SITE.name} — {SITE.tagline}</h1>
+
+  {
+    featuredCompanies.length > 0 && (
+      <section class="section section--companies" aria-labelledby="companies-heading">
+        <h2 id="companies-heading" class="visually-hidden">
+          Popular Companies
+        </h2>
+        <ul class="pill-list" aria-label="Popular companies">
+          {featuredCompanies.map((name) => (
+            <li>
+              <a class="pill" href={`/company/${slugify(name)}`}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="all-jobs-heading">
+    <div class="section__header">
+      <h2 id="all-jobs-heading">All Jobs</h2>
+      <a href="/jobs" class="section__see-all">See all →</a>
+    </div>
+    {
+      allJobs.length > 0 ? (
+        <div class="job-grid">
+          {allJobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No jobs posted yet.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="swe-heading">
+    <div class="section__header">
+      <h2 id="swe-heading">Software Engineer Jobs</h2>
+      <a href="/category/software-engineer" class="section__see-all">See all →</a>
+    </div>
+    {
+      softwareEngineerJobs.length > 0 ? (
+        <div class="job-grid">
+          {softwareEngineerJobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No software engineer jobs posted yet.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="analyst-heading">
+    <div class="section__header">
+      <h2 id="analyst-heading">Analyst Jobs</h2>
+      <a href="/category/analyst" class="section__see-all">See all →</a>
+    </div>
+    {
+      analystJobs.length > 0 ? (
+        <div class="job-grid">
+          {analystJobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No analyst jobs posted yet.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="aiml-heading">
+    <div class="section__header">
+      <h2 id="aiml-heading">AI/ML Jobs</h2>
+      <a href="/category/ai-ml" class="section__see-all">See all →</a>
+    </div>
+    {
+      aiMlJobs.length > 0 ? (
+        <div class="job-grid">
+          {aiMlJobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No AI/ML jobs posted yet.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="industries-heading">
+    <div class="promo-banner">
+      <h2 id="industries-heading">Jobs By Industries</h2>
+      <p>Browse openings by sector — Tech, Finance, Healthcare, Retail, and more.</p>
+      <a href="/jobs-by-industry" class="button button--primary">Browse by Industry →</a>
+    </div>
+  </section>
+
+  <section class="section section--light" aria-labelledby="non-it-heading">
+    <div class="section__header">
+      <h2 id="non-it-heading">Non-IT Highlights</h2>
+    </div>
+    {
+      nonItJobs.length > 0 ? (
+        <div class="job-grid">
+          {nonItJobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No non-IT jobs posted yet.</p>
+      )
+    }
+  </section>
+</Layout>

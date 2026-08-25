@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { slugify } from "../lib/slugify";
+
+interface Props {
+  job: CollectionEntry<"jobs">;
+}
+
+const { job } = Astro.props;
+const { title, company_name, location, experience_level, published_date } = job.data;
+---
+
+<article class="job-card">
+  <a href={`/jobs/${job.data.slug}`} class="job-card__title-link">
+    <h3 class="job-card__title">{title}</h3>
+  </a>
+  <p class="job-card__meta">
+    <a href={`/company/${slugify(company_name)}`}>{company_name}</a> ·
+    <a href={`/location/${slugify(location)}`}>{location}</a> · <span>{experience_level}</span>
+  </p>
+  <time class="job-card__date" datetime={published_date.toISOString()}>
+    {
+      published_date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    }
+  </time>
+</article>

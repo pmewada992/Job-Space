@@ -1,0 +1,26 @@
+---
+import { NAV_LINKS, SITE } from "../site.config";
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="/" class="site-header__brand">{SITE.name}</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      {/* Real search (Pagefind) lands in Phase 5 — this submits to /jobs for now, which doesn't yet read `q`. */}
+      <form class="site-search" role="search" action="/jobs" method="get">
+        <label for="site-search-input" class="visually-hidden">Search jobs</label>
+        <input id="site-search-input" type="search" name="q" placeholder="Search jobs…" />
+        <button type="submit">Search</button>
+      </form>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,111 @@
+---
+import { render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { getPublishedJobs } from "../../lib/jobs";
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  return jobs.map((job) => ({
+    params: { slug: job.data.slug },
+    props: { job },
+  }));
+}
+
+const { job } = Astro.props;
+const { Content } = await render(job);
+const {
+  title,
+  company_name,
+  role_title,
+  location,
+  experience_level,
+  apply_url,
+  tags,
+  published_date,
+  updated_date,
+  valid_through,
+  meta_description,
+} = job.data;
+
+const publishedLabel = published_date.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const updatedLabel = updated_date?.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+// schema.org JobPosting — helps Google surface this post in job-search results (PRD §6).
+// We only assert fields we actually collect; employmentType/baseSalary etc. are left out
+// rather than guessed, since incorrect structured data can hurt more than omitting it.
+const jobPostingJsonLd = {
+  "@context": "https://schema.org/",
+  "@type": "JobPosting",
+  title: role_title,
+  description: job.body ?? meta_description,
+  identifier: {
+    "@type": "PropertyValue",
+    name: company_name,
+    value: job.data.slug,
+  },
+  datePosted: published_date.toISOString(),
+  ...(valid_through && { validThrough: valid_through.toISOString() }),
+  hiringOrganization: {
+    "@type": "Organization",
+    name: company_name,
+  },
+  jobLocation: {
+    "@type": "Place",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: location,
+    },
+  },
+  ...(location.toLowerCase().includes("remote") && { jobLocationType: "TELECOMMUTE" }),
+  // We never host the application ourselves — always off to the company's own site.
+  directApply: false,
+};
+---
+
+<Layout title={title} description={meta_description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jobPostingJsonLd)} />
+  <article class="post">
+    <header class="post__header">
+      <h1 class="post__title">{title}</h1>
+      <p class="post__meta">
+        <span>{company_name}</span> · <span>{role_title}</span> · <span>{location}</span> ·
+        <span>{experience_level}</span>
+      </p>
+      <p class="post__date">
+        Published {publishedLabel}{updatedLabel && ` · Last updated ${updatedLabel}`}
+      </p>
+      {
+        tags.length > 0 && (
+          <ul class="post__tags">
+            {tags.map((tag) => (
+              <li class="tag">{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="post__body">
+      <Content />
+    </div>
+
+    <div class="post__apply">
+      <a
+        href={apply_url}
+        class="button button--primary"
+        target="_blank"
+        rel="noopener noreferrer nofollow sponsored"
+      >
+        Apply on {company_name}'s Website →
+      </a>
+    </div>
+  </article>
+</Layout>

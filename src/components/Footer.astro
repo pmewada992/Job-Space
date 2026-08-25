@@ -1,0 +1,26 @@
+---
+import { FOOTER_LINKS, SITE } from "../site.config";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__brand">{SITE.name}</p>
+    <p class="site-footer__disclaimer">
+      We are an independent job-alert blog. We are not affiliated with, endorsed by, or
+      representing any company listed. All applications happen on the respective company's
+      official website. We do not guarantee job availability or accuracy at all times.
+    </p>
+    <ul class="site-footer__links">
+      {
+        FOOTER_LINKS.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+    <p class="site-footer__copyright">&copy; {year} {SITE.name}. All rights reserved.</p>
+  </div>
+</footer>

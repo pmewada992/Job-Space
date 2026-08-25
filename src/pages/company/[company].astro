@@ -1,0 +1,63 @@
+---
+import JobCard from "../../components/JobCard.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getPublishedJobs, type JobEntry } from "../../lib/jobs";
+import { slugify } from "../../lib/slugify";
+import { SITE } from "../../site.config";
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  const companyNames = [...new Set(jobs.map((j) => j.data.company_name))];
+  return companyNames.map((company_name) => ({
+    params: { company: slugify(company_name) },
+    props: {
+      companyName: company_name,
+      jobs: jobs.filter((j) => j.data.company_name === company_name),
+    },
+  }));
+}
+
+interface Props {
+  companyName: string;
+  jobs: JobEntry[];
+}
+
+const { companyName, jobs } = Astro.props;
+const year = new Date().getFullYear();
+const lastUpdated = jobs.reduce(
+  (latest, job) => {
+    const jobDate = job.data.updated_date ?? job.data.published_date;
+    return jobDate > latest ? jobDate : latest;
+  },
+  new Date(0),
+);
+const lastUpdatedLabel = lastUpdated.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const pageTitle = `${companyName} Jobs ${year} — Latest Openings`;
+---
+
+<Layout
+  title={pageTitle}
+  description={`Latest ${companyName} job openings on ${SITE.name}, updated ${lastUpdatedLabel}.`}
+>
+  <section class="section">
+    <div class="section__header">
+      <h1>{pageTitle}</h1>
+    </div>
+    <p class="section__intro">Last updated {lastUpdatedLabel}.</p>
+    {
+      jobs.length > 0 ? (
+        <div class="job-grid">
+          {jobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No {companyName} jobs posted yet.</p>
+      )
+    }
+  </section>
+</Layout>

@@ -1,0 +1,48 @@
+---
+import JobCard from "../../components/JobCard.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getPublishedJobs, type JobEntry } from "../../lib/jobs";
+import { slugify } from "../../lib/slugify";
+import { SITE } from "../../site.config";
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  const locations = [...new Set(jobs.map((j) => j.data.location))];
+  return locations.map((location) => ({
+    params: { location: slugify(location) },
+    props: {
+      locationName: location,
+      jobs: jobs.filter((j) => j.data.location === location),
+    },
+  }));
+}
+
+interface Props {
+  locationName: string;
+  jobs: JobEntry[];
+}
+
+const { locationName, jobs } = Astro.props;
+---
+
+<Layout
+  title={`Jobs in ${locationName}`}
+  description={`Latest job openings in ${locationName} on ${SITE.name}.`}
+>
+  <section class="section">
+    <div class="section__header">
+      <h1>Jobs in {locationName}</h1>
+    </div>
+    {
+      jobs.length > 0 ? (
+        <div class="job-grid">
+          {jobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No jobs in this location yet.</p>
+      )
+    }
+  </section>
+</Layout>

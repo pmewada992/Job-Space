@@ -1,0 +1,42 @@
+---
+import JobCard from "../../components/JobCard.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getPublishedJobs, type JobEntry } from "../../lib/jobs";
+import { CATEGORY_LABELS, SITE } from "../../site.config";
+
+export async function getStaticPaths() {
+  const jobs = await getPublishedJobs();
+  const categories = [...new Set(jobs.map((j) => j.data.role_category))];
+  return categories.map((category) => ({
+    params: { category },
+    props: { jobs: jobs.filter((j) => j.data.role_category === category) },
+  }));
+}
+
+interface Props {
+  jobs: JobEntry[];
+}
+
+const { category } = Astro.params;
+const { jobs } = Astro.props;
+const label = CATEGORY_LABELS[category] ?? `${category} Jobs`;
+---
+
+<Layout title={label} description={`Latest ${label.toLowerCase()} on ${SITE.name}.`}>
+  <section class="section">
+    <div class="section__header">
+      <h1>{label}</h1>
+    </div>
+    {
+      jobs.length > 0 ? (
+        <div class="job-grid">
+          {jobs.map((job) => (
+            <JobCard job={job} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No jobs in this category yet.</p>
+      )
+    }
+  </section>
+</Layout>

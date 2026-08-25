@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { INDUSTRIES, SITE } from "../site.config";
+---
+
+<Layout title="Jobs By Industries" description={`Browse job alerts on ${SITE.name} by industry sector.`}>
+  <section class="section section--narrow">
+    <h1>Jobs By Industries</h1>
+    <p class="section__intro">
+      Browse job alerts by sector. Click-to-filter is coming in a later build phase — for now,
+      here are the sectors this site covers.
+    </p>
+    <ul class="pill-list" aria-label="Industry sectors">
+      {
+        INDUSTRIES.map((industry) => (
+          <li class="pill">{industry}</li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
